@@ -174,7 +174,7 @@
         <div class="container mx-auto px-6 relative z-10">
             <div class="max-w-4xl mx-auto glass-card p-6 md:p-12 rounded-2xl shadow-2xl">
                 
-                <form id="exhibitor-registration-form" action="#" method="POST" class="space-y-8" data-api-base="https://witex-26-backend.onrender.com">
+                <form id="exhibitor-registration-form" action="javascript:void(0)" method="POST" class="space-y-8" data-api-base="https://witex-26-backend.onrender.com">
                     
                     <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
                         <div class="md:col-span-12">
@@ -214,7 +214,7 @@
 
                         <div class="md:col-span-12">
                             <label class="block text-sm font-medium text-gray-300 mb-2">Company Website URL</label>
-                            <input type="url" name="company_website" placeholder="https://www.yourcompany.com" class="form-input">
+                            <input type="text" name="company_website" placeholder="https://www.yourcompany.com or www.yourcompany.com" class="form-input">
                         </div>
                     </div>
 
@@ -316,7 +316,7 @@
 
                     <div class="pt-4 space-y-3">
                         <div id="registration-message" class="hidden text-sm rounded p-3"></div>
-                        <button type="submit" id="submit-btn" class="w-full md:w-auto px-10 py-4 bg-gold-400 hover:bg-gold-500 text-brand-purple font-bold text-sm uppercase tracking-widest shadow-[0_0_20px_rgba(212,175,55,0.4)] transition transform hover:-translate-y-1 rounded-sm">
+                        <button type="submit" id="submit-btn" disabled class="w-full md:w-auto px-10 py-4 bg-gold-400 hover:bg-gold-500 text-brand-purple font-bold text-sm uppercase tracking-widest shadow-[0_0_20px_rgba(212,175,55,0.4)] transition transform hover:-translate-y-1 rounded-sm disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none">
                             Submit Registration
                         </button>
                     </div>
@@ -390,7 +390,19 @@
             var form = document.getElementById('exhibitor-registration-form');
             var msgEl = document.getElementById('registration-message');
             var btn = document.getElementById('submit-btn');
+            var tnc1 = form.querySelector('input[name="tnc1"]');
+            var tnc2 = form.querySelector('input[name="tnc2"]');
+            var tnc3 = form.querySelector('input[name="tnc3"]');
             var apiBase = form.getAttribute('data-api-base') || 'https://witex-26-backend.onrender.com';
+
+            function allPrivacyChecked() {
+                return tnc1.checked && tnc2.checked && tnc3.checked;
+            }
+            function updateSubmitState() {
+                btn.disabled = !allPrivacyChecked();
+            }
+            [tnc1, tnc2, tnc3].forEach(function (el) { el.addEventListener('change', updateSubmitState); });
+            updateSubmitState();
 
             function showMessage(text, isError) {
                 msgEl.textContent = text;
@@ -404,6 +416,12 @@
                 new FormData(form).forEach(function (value, key) {
                     if (key.indexOf('tnc') !== 0) data[key] = value;
                 });
+                if (data.company_website) {
+                    data.company_website = data.company_website.trim();
+                    if (data.company_website && !/^https?:\/\//i.test(data.company_website)) {
+                        data.company_website = 'https://' + data.company_website;
+                    }
+                }
                 btn.disabled = true;
                 msgEl.classList.add('hidden');
                 fetch(apiBase + '/api/register/exhibitor', {
@@ -417,6 +435,7 @@
                         if (ok) {
                             showMessage('Registration submitted successfully. Thank you!', false);
                             form.reset();
+                            updateSubmitState();
                         } else {
                             showMessage(body.message || 'Submission failed. Please try again.', true);
                         }
