@@ -294,6 +294,22 @@
         </div>
     </section>
 
+    <!-- Success popup -->
+    <div id="success-popup" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/60 backdrop-blur-sm" aria-hidden="true">
+        <div class="bg-brand-dark border border-white/10 rounded-2xl shadow-2xl max-w-md w-full p-8 text-center">
+            <div class="mb-6">
+                <div class="mx-auto w-16 h-16 rounded-full bg-green-500/20 flex items-center justify-center">
+                    <i data-lucide="check" class="w-8 h-8 text-green-400"></i>
+                </div>
+            </div>
+            <h3 class="text-xl font-bold text-white mb-2">Registration Successful</h3>
+            <p class="text-gray-400 mb-8">Thank you for registering. We have received your submission and will be in touch if needed.</p>
+            <a href="../index.html" class="inline-block w-full md:w-auto px-10 py-4 bg-gold-400 hover:bg-gold-500 text-brand-purple font-bold text-sm uppercase tracking-widest rounded-sm transition">
+                Go to Homepage
+            </a>
+        </div>
+    </div>
+
     <!-- FOOTER -->
     <footer class="bg-brand-dark border-t border-white/10 pt-20 pb-10">
         <div class="container mx-auto px-6">
@@ -397,9 +413,13 @@
                     .then(function (_ref) {
                         var ok = _ref.ok, body = _ref.body;
                         if (ok) {
-                            showMessage('Registration submitted successfully. Thank you!', false);
                             form.reset();
                             updateSubmitState();
+                            var popup = document.getElementById('success-popup');
+                            popup.classList.remove('hidden');
+                            popup.classList.add('flex');
+                            popup.setAttribute('aria-hidden', 'false');
+                            if (typeof lucide !== 'undefined') lucide.createIcons();
                         } else {
                             showMessage(body.message || 'Submission failed. Please try again.', true);
                         }
